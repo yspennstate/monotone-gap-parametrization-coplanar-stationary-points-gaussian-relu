@@ -1,0 +1,334 @@
+\documentclass[11pt]{article}
+\pdfgentounicode=1
+\input{glyphtounicode}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,longtable}
+\usepackage[margin=1in]{geometry}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\IfFileExists{cleveref.sty}{\usepackage[capitalise,nameinlink]{cleveref}}{}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\sinc}{sinc}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\K}{\mathcal{K}}
+
+\title{Monotone gap parametrization and an exact normal-Hessian test for coplanar stationary points of a width-three Gaussian ReLU network}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Research done in partnership with Axia (BRAG Research Partnership).}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study coplanar stationary points of a bias-free width-three ReLU student with a linear skip connection with the standard Gaussian population loss in dimension three, against a positive rank-three width-three teacher, motivated by the exact-fit conjecture of Zimmermann, Grillo, Balakin and Loho. Using the angular Hermite cardinal basis on the student plane, we prove a monotone-gap parametrization that bijectively characterizes all positive-mass coplanar stationary students in the reflection plane with three distinct student lines and an unmatched planar teacher when the two off-plane teachers form an equal-mass reflected pair; we also exhibit an explicit repeated-line stationary point showing that distinctness cannot be omitted, and construct asymmetric rank-three stationary examples. For general three-line coplanar stationary points, we derive an explicit closed inverse of the normal Gram matrix, establishing an exact Schur-complement test for normal curvature together with strict harmonic-mean defect bounds, and show by an explicit triple of gap lengths and defects, not claimed to arise from a stationary point, that this inverse test is strictly stronger than the three optimized consecutive-pair tests. Finally, when all off-plane teacher projections lie on one line, we show that a student line whose two adjacent gaps avoid the arc of half-width \(\pi/6\) about that line, and whose value cardinal carries no planar teacher mass, occurs only when the three student lines are equally spaced and the only off-plane teacher is normal to the student plane, and every such configuration has negative normal curvature.
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.} Primary 90C26; Secondary 68T07, 41A05, 15A45.
+
+\noindent\textit{Keywords.} ReLU neural networks, skip connection, spurious local minima, Gaussian population loss, Hermite interpolation, normal Hessian.
+
+\section{Introduction and setup}\label{sec:intro}
+
+The nonconvex population loss landscape of shallow ReLU networks trained under Gaussian inputs has been studied extensively through the exact arc-cosine kernel of Cho and Saul~\cite{cs09}, the discovery of spurious local minima by Safran and Shamir~\cite{ss18}, and the symmetry-based Hessian analysis of Arjevani and Field~\cite{af20}. Recently, Zimmermann, Grillo, Balakin and Loho~\cite{zgbl} proved that, for ReLU networks with a learned linear skip connection, every local minimum with nonnegative student masses is an exact fit whenever the teacher has positive masses and coplanar directions and the student is at least as wide as the teacher (\cite[Theorem~10]{zgbl}). They also proved that in dimension three every local minimum with a zero-mass student unit is an exact fit, both for the plain ReLU loss and for the loss with activation \(|z|/2\) (\cite[Proposition~9]{zgbl}), and they conjectured that \cite[Theorem~10]{zgbl} remains true without the coplanarity of the teacher directions (\cite[Conjecture~14]{zgbl}). For positive planar teachers with three distinct feature lines, the width-three empirical loss almost surely has positive-loss local minima with positive masses for every sufficiently large Gaussian sample~\cite{shm26}, whereas the present paper concerns the population loss for rank-three teachers.
+
+\leavevmode\phantomsection\label{nt:model_s1}Let \(X\sim N(0,I_3)\) be a standard Gaussian vector in \(\R^3\), and write \([z]_+=\max(z,0)\). \phantomsection\label{nt:teach}A positive rank-three width-three teacher is \(F_\star(x)=\sum_{j=1}^3 t_j[v_j\cdot x]_+\), where \(t_j>0\) and the unit vectors \(v_1,v_2,v_3\in\R^3\) are linearly independent. \phantomsection\label{nt:student}A width-three ReLU student with a linear skip is \(F(x)=b\cdot x+\sum_{i=1}^3 s_i[w_i\cdot x]_+\), with \(b\in\R^3\), \(s_i\in\R\), and unit vectors \(w_i\in\R^3\). \phantomsection\label{nt:loss}The population loss is \(\mathcal{L}=\E[(F(X)-F_\star(X))^2]/2\). Although the ReLU is not differentiable at \(0\), \(\mathcal{L}\) is twice continuously differentiable in \((b,s,w)\). A student is \emph{stationary} if the derivatives of \(\mathcal{L}\) in \(b\) and in every \(s_i\) and its spherical gradient in every \(w_i\) vanish. \phantomsection\label{nt:bsk}Setting the shifted skip \(\beta_{\mathrm{sk}}=b+(\sum_i s_i w_i-\sum_j t_j v_j)/2\), orthogonality of even and odd functions under \(N(0,I_3)\) splits the loss as (\cite[Lemma~5]{zgbl})
+\[
+\mathcal{L}=\frac{1}{2}\|\beta_{\mathrm{sk}}\|^2+\frac{1}{8}\E\bigl[(g(X)-h(X))^2\bigr],\qquad
+g(x)=\sum_{i=1}^3 s_i|w_i\cdot x|,\qquad h(x)=\sum_{j=1}^3 t_j|v_j\cdot x|.
+\]
+At any stationary point \(\beta_{\mathrm{sk}}=0\). \phantomsection\label{nt:gen}For positive masses \(s_i>0\), the generator coordinates \(a_i=s_i w_i\ne 0\) form smooth local coordinates, and the scaled reduced loss \(G=\frac{A}{2}\E[(g(X)-h(X))^2]\) with \(A=\pi/2\) is governed by the arc-cosine kernel~\cite{cs09}
+\begin{equation}\label{eq:kernel}
+K(a,c)=A\,\E\bigl[|a\cdot X||c\cdot X|\bigr]=\|a\|\|c\|\,k\!\left(\frac{a\cdot c}{\|a\|\|c\|}\right),\qquad k(u)=\sqrt{1-u^2}+u\arcsin u,
+\end{equation}
+\phantomsection\label{nt:angk}whose angular form is the even \(\pi\)-periodic function \(\K(r)=\sin r+(A-r)\cos r\) for \(0\le r\le\pi\). Differentiating~\eqref{eq:kernel} twice at \(a=sw\) (\(s>0,\|w\|=1\)) against \(c=tv\) (\(t>0,\|v\|=1\)) in a direction \(z\perp w\) gives
+\begin{equation}\label{eq:second}
+\partial_a^2 K(sw,tv)[z,z]=\frac{t}{s}\left(q\|z\|^2+\frac{(v\cdot z)^2}{q}\right),\qquad q=\sqrt{1-(w\cdot v)^2},
+\end{equation}
+interpreted as zero when \(q=0\).
+
+\section{Planar projection and Hermite cardinal basis}\label{sec:hermite}
+
+\leavevmode\phantomsection\label{nt:plane_s2}Suppose all three student directions \(w_1,w_2,w_3\) lie in a plane \(P\subset\R^3\) with unit normal \(n\), and decompose \(X=Y+Zn\) with \(Y\sim N(0,I_P)\) independent of \(Z\sim N(0,1)\). \phantomsection\label{nt:circle}Parametrize the unit circle in \(P\) by \(e(r)\) with angle \(r\in\R/\pi\mathbb{Z}\) (identifying antipodal unit vectors with lines in \(P\)). \phantomsection\label{nt:pj}For each teacher unit \(v_j=p_j+c_j n\) (\(p_j\in P\)), define its even positively homogeneous planar projection \(H_{v_j}\) on \(P\) by
+\[
+H_{v_j}(e)=\frac{1}{2}\E_{R,Z}\bigl[R\bigl|R(p_j\cdot e)+c_j Z\bigr|\bigr],\qquad R=\|Y\|,\quad \|e\|=1.
+\]
+Conditioning on \(Y/R\) shows that \(\E[f(Y)|v_j\cdot X|]=\E[f(Y)H_{v_j}(Y)]\) for every degree-one homogeneous \(f\in L^2(P)\). \phantomsection\label{nt:Q}Writing \(a=p_j\cdot e\) and \(Q=\sqrt{a^2+c_j^2}\), twice differentiating the conditional Gaussian moment gives for \(c_j\ne 0\) the closed form \(H_{v_j}(e)=Q-c_j^2/(2Q)\), whereas for \(c_j=0\) we have \(H_{v_j}(e)=|p_j\cdot e|\). \phantomsection\label{nt:hP}Putting \(h_P=\sum_{j=1}^3 t_j H_{v_j}\), applying \((D^2+1)/2\) to \(H_{v_j}(e(r+\pi/2))\) (with \(D=d/dr\)) represents \(h_P\) by a finite positive measure \(\mu\) on \(\R/\pi\mathbb{Z}\):
+\begin{equation}\label{eq:rep}
+h_P(e(x))=\int_{\R/\pi\mathbb{Z}}|\cos(x-r)|\,d\mu(r),
+\end{equation}
+where each planar teacher atom (\(c_j=0\)) contributes a point mass \(t_j\) at its angle, and each off-plane atom (\(c_j\ne 0\)) contributes the smooth strictly positive density \(t_j\omega_{c_j}(r)\,dr\), with
+\begin{equation}\label{eq:density}
+\omega_c(r)=\frac{c^4(1+2u^2)}{4(1-u^2)^{5/2}},\qquad u=p\cdot e(r).
+\end{equation}
+
+\leavevmode\phantomsection\label{nt:nodes}Assume henceforth that the three student lines \(w_i=e(\theta_i)\) (\(i=1,2,3\)) are distinct in \(P\) and all masses \(s_i\) are positive. Write \(e_i=e'(\theta_i)\) for the unit tangent vector at the node \(\theta_i\). The operator \((D^2+1)^2\), its four-dimensional kernel and the clamped problem on a gap between student lines are used in \cite[Lemmas~16--18]{zgbl} to study the sign of the angular residual. Here we use the Hermite cardinals of the same operator.
+
+\begin{lemma}[Hermite cardinals and moments]\label{lem:cardinal}
+\leavevmode\phantomsection\label{nt:card_s2}On any gap of length \(\ell\in(0,\pi)\) with coordinate \(x\in[0,\ell]\) from the left endpoint and \(y=\ell-x\), let \(B(y)=1/y-\cot y\). The unique solutions of \((D^2+1)^2 u=0\) on \((0,\ell)\) with left-slope data \((0,1;0,0)\) and left-value data \((1,0;0,0)\), listed as value and slope at \(x=0\) followed by value and slope at \(x=\ell\), are
+\begin{equation}\label{eq:gapformulas}
+g_\ell(x)=\frac{y\sin y\,[B(\ell)-B(y)]}{\ell\sin\ell\,B'(\ell)}
+=\frac{xy\bigl(\sinc x-\sinc\ell\,\sinc y\bigr)}{\ell(1-\sinc^2\ell)},\qquad
+j_\ell(x)=\frac{y\sin y}{\ell\sin\ell}+\left(\frac{1}{\ell}+\cot\ell\right)g_\ell(x),
+\end{equation}
+\phantomsection\label{nt:sinc}where \(\sinc(r)=\sin(r)/r\) (with \(\sinc(0)=1\)). Both \(g_\ell\) and \(j_\ell\) are strictly positive on \((0,\ell)\), with \(j_\ell(x)+j_\ell(\ell-x)<1\) on \((0,\ell)\), and their integrals are
+\begin{equation}\label{eq:gapintegrals}
+U(\ell)=\int_0^\ell g_\ell(x)\,dx=\frac{\ell-\sin\ell}{\ell+\sin\ell},\qquad
+V(\ell)=\int_0^\ell j_\ell(x)\,dx=\frac{2(1-\cos\ell)}{\ell+\sin\ell}<\frac{\ell}{2}.
+\end{equation}
+\phantomsection\label{nt:mom}For a positive-mass coplanar student with three distinct lines, the mass and planar angular stationarity equations are equivalent to the moment identities \(\sum_{i=1}^3 s_i J(\theta_i)=\int J\,d\mu\) on the six-dimensional span of \(\K(r-\theta_i)\) and \(\partial_{\theta_i}\K(r-\theta_i)\). Let \(J_i\) be the value cardinal equal to \(j_\ell\), measured from \(\theta_i\), on the two gaps adjacent to \(\theta_i\) and to zero on the third. The moment identities hold if and only if \(s_i=\int J_i\,d\mu\) for every \(i\) and, at every node \(\theta_i\), the two inward slope integrals coincide, that is, the integrals against \(\mu\) of \(g_\ell\), measured from \(\theta_i\), over the two adjacent gaps. \phantomsection\label{nt:hi_s2}In that case let \(h_i\) be their common value. Then the planar excess \(\Delta_i=h_P(e_i)-g(e_i)\) satisfies \(\Delta_i=2h_i>0\).
+\end{lemma}
+
+\begin{proof}
+\phantomsection\label{nt:sgn}The six functions \(|e(\theta_i)\cdot Y|\) and \(\sgn(e(\theta_i)\cdot Y)(e_i\cdot Y)\) are linearly independent in \(L^2(P)\): any vanishing linear combination has zero gradient on every open sector, and comparing linear jumps across the line \(e(\theta_i)^\perp\) forces both coefficients at node \(i\) to vanish because \(e(\theta_i)\perp e_i\). Hence their Gram matrix is invertible, so the six Hermite interpolation data at \(\theta_1,\theta_2,\theta_3\) have unique interpolants in the span of \(\K(r-\theta_i)\) and \(\partial_{\theta_i}\K(r-\theta_i)\), and the moment identities say that the residual is orthogonal to the six functions. Since \(s_i>0\), these six inner products are nonzero multiples of the mass and planar angular derivatives, so the identities are equivalent to the stationarity equations.
+
+On \((0,\ell)\), any solution of \((D^2+1)^2 u=0\) clamped at \(y=0\) is a linear combination of \(y\sin y\) and \(\sin y-y\cos y=y\sin y\,B(y)\). Since \(B'(y)=\csc^2 y-y^{-2}>0\) on \((0,\pi)\), the clamped boundary problem with zero data at both endpoints has only the zero solution, and direct evaluation at \(y=\ell\) yields~\eqref{eq:gapformulas} and the equivalent \(\sinc\) expression. Strict increase of \(B\) gives \(g_\ell>0\) on \((0,\ell)\). Similarly, with \(y=\ell-x\in(0,\ell)\), differentiating~\eqref{eq:gapformulas} gives \(j_\ell'(x)=-y\sin y\,\bigl[(1/y+\cot y)-(1/\ell+\cot\ell)\bigr]/(\ell\sin\ell\,B'(\ell))\), which is negative because \(1/y+\cot y\) decreases strictly in \(y\) on \((0,\pi)\) and \(0<y<\ell<\pi\); so \(0<j_\ell<1\) on \((0,\ell)\). Integrating~\eqref{eq:gapformulas} gives~\eqref{eq:gapintegrals}; \phantomsection\label{nt:Jc}because \(J_{\mathrm{c}}(x)=j_\ell(x)+j_\ell(\ell-x)\) is even about \(\ell/2\) and solves \((D^2+1)^2 J_{\mathrm{c}}=0\) with endpoint values \(1\) and slopes \(0\), with \(r=x-\ell/2\) it satisfies \(J_{\mathrm{c}}'(x)=2\sin(\ell/2)\sin r\,\bigl(r\cot r-(\ell/2)\cot(\ell/2)\bigr)/(\ell+\sin\ell)\), which is positive for \(0<r<\ell/2\) since \(r\cot r\) decreases strictly; hence \(1-J_{\mathrm{c}}\) is positive on \((0,\ell)\), giving \(V(\ell)<\ell/2\). Matching endpoint data shows that \(J_i\) is the element of the span with value \(1\) at \(\theta_i\), value \(0\) at the other two nodes and slope \(0\) at all three, and that the difference of the two inward slope cardinals at \(\theta_i\) is, up to sign, the element with value \(0\) at all three nodes, slope \(1\) at \(\theta_i\) and slope \(0\) at the other two. These six functions form a basis of the span, so the moment identities are equivalent to \(s_i=\int J_i\,d\mu\) and the equality of the two inward slope integrals at every node. Finally, take \(J\) in the moment identities to be the element of the span that agrees with \(|\sin(r-\theta_i)|\) in value at all three nodes and in slope at the other two nodes, and has slope \(0\) at \(\theta_i\). Then \(|\sin(r-\theta_i)|-J\) is the sum of the two incident inward slope cardinals, yielding \(\Delta_i=2h_i\). Because the three teacher directions are linearly independent, at least one teacher is off-plane, and by~\eqref{eq:density} it gives the positive measure \(\mu\) a strictly positive density on all of \(\R/\pi\mathbb{Z}\). Since the slope cardinal \(g_\ell\) is strictly positive on the open gap, its \(\mu\)-integral \(h_i\) is strictly positive, and hence \(\Delta_i>0\).
+\end{proof}
+
+\begin{lemma}[Gap monotonicity]\label{lem:gapmonotonicity}
+For each fixed \(x>0\), \(g_\ell(x)\) increases strictly with \(\ell\in(x,\pi)\). For each fixed \(\ell\in(0,\pi)\), the ratio \(g_\ell(x)/g_\ell(\ell-x)\) decreases strictly from \(+\infty\) to \(0\) as \(x\) increases across \((0,\ell)\).
+\end{lemma}
+
+\begin{proof}
+Differentiating the boundary conditions \(g_\ell(0)=0\), \(g_\ell'(0)=1\) and \(g_\ell(\ell)=g_\ell'(\ell)=0\) with respect to \(\ell\) shows that \(\partial_\ell g_\ell\) has value \(0\) and slope \(0\) at \(0\), vanishes at \(\ell\), and has inward right slope \(g_\ell''(\ell)\). Expanding~\eqref{eq:gapformulas} at \(y=0\) gives \(g_\ell''(\ell)=2B(\ell)/(\ell\sin\ell\,B'(\ell))>0\), so uniqueness for the clamped problem yields
+\[
+\partial_\ell g_\ell(x)=g_\ell''(\ell)\,g_\ell(\ell-x)>0\qquad (0<x<\ell<\pi).
+\]
+\phantomsection\label{nt:ratio}For the ratio, writing \(u=\sinc(x)/\sinc(\ell-x)\) and \(v=\sinc(\ell)\in(0,1)\) in~\eqref{eq:gapformulas} yields
+\[
+\frac{g_\ell(x)}{g_\ell(\ell-x)}=\frac{u-v}{1-vu}.
+\]
+On \((0,\ell)\), \(u\) decreases strictly from \(1/v\) to \(v\) (since \(\sinc\) decreases strictly on \((0,\pi)\)), and \(u\mapsto(u-v)/(1-vu)\) is strictly increasing on \((v,1/v)\) with \(1-vu>0\).
+\end{proof}
+
+\section{Monotone gap parametrization for a reflected teacher pair}\label{sec:param}
+
+\leavevmode\phantomsection\label{nt:ref_s3}Consider a teacher whose two off-plane directions form an equal-mass reflected pair \(\sqrt{1-c^2}\,e(0)\pm c n\) of mass \(1/2\) each, with \(0<c<1\), together with one planar teacher \(e(\beta)\) of mass \(t_0>0\). By homogeneity, fixing the common mass at \(1/2\) is no restriction. The planar teacher is unmatched when \(e(\beta)\) does not lie on a student line. By~\eqref{eq:density}, the reflected pair has smooth positive planar representing density \(\omega_c(r)\) (with \(u=\sqrt{1-c^2}\cos r\)), so the full representing measure is \(\mu=\omega_c(r)\,dr+t_0\delta_\beta\). \phantomsection\label{nt:Hpm}For any angle \(\theta\) and \(\ell\in(0,\pi)\), set
+\[
+H_\pm(\theta,\ell)=\int_0^\ell g_\ell(x)\,\omega_c(\theta\pm x)\,dx.
+\]
+By \cref{lem:gapmonotonicity} and positivity of \(\omega_c\), both \(H_\pm(\theta,\ell)\) increase strictly in \(\ell\) and extend continuously to \(\ell=0\) (where \(H_\pm=0\), bounded by \(\sup\omega_c\cdot U(\ell)\)) and to \(\ell=\pi\) (using the rescaled \(\sinc\) formula in~\eqref{eq:gapformulas}, where \(1-\sinc^2\ell\) stays bounded away from zero near \(\pi\)).
+
+\begin{theorem}[Monotone gap parametrization]\label{thm:asymparam}
+For the reflected pair \(\sqrt{1-c^2}\,e(0)\pm c n\) (\(0<c<1\), mass \(1/2\) each) and an unmatched planar teacher \(e(\beta)\) of mass \(t_0>0\), every positive-mass coplanar stationary student with three distinct lines in \(P\) is produced uniquely (up to permutation and sign flips) by the following construction, and conversely every admissible parameter choice produces such a rank-three stationary point. Here \(\beta\) and \(t_0\) are outputs, so the construction parametrizes pairs consisting of the planar teacher and the student:
+\begin{enumerate}
+\item \phantomsection\label{nt:ab}Choose the angle \(\theta\) of the student opposite the gap containing \(\beta\), and choose the length \(a\in(0,\pi)\) of the gap to its left subject to \(H_-(\theta,a)<H_+(\theta,\pi-a)\). Let \(b\in(0,\pi-a)\) be the unique solution of \(H_-(\theta,a)=H_+(\theta,b)\).
+\item \phantomsection\label{nt:Dpm}Put \(\ell=\pi-a-b>0\) and define the two slope deficits
+\[
+D_-=H_+(\theta-a,a)-H_-(\theta-a,\ell),\qquad
+D_+=H_-(\theta+b,b)-H_+(\theta+b,\ell).
+\]
+Require \(D_->0\) and \(D_+>0\). Let \(x\in(0,\ell)\) be the unique solution of \(g_\ell(x)/g_\ell(\ell-x)=D_+/D_-\), and set \(\beta=\theta+b+x\) and \(t_0=D_+/g_\ell(x)\). Require \(\sin\beta\ne 0\).
+\item Take student lines at angles \(\theta-a,\theta,\theta+b\) with masses \(s_i=\int J_i\,(\omega_c(r)\,dr+t_0\delta_\beta)>0\) and shifted skip \(\beta_{\mathrm{sk}}=0\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because the two off-plane teachers are reflections across \(P\) with equal mass, their normal stationarity forces cancel identically at every student angle, and the planar teacher contributes zero normal force; thus normal stationarity holds automatically. By \cref{lem:cardinal}, planar mass and angular stationarity for three distinct lines are equivalent to the three mass identities \(s_i=\int J_i\,d\mu\) and the three inward slope balances at \(\theta-a,\theta,\theta+b\).
+
+At the opposite node \(\theta\), neither adjacent gap contains \(\beta\), so slope balance reads \(H_-(\theta,a)=H_+(\theta,b)\). Since \(H_+(\theta,\cdot)\) increases strictly from \(0\) to \(H_+(\theta,\pi-a)\) on \([0,\pi-a]\), a unique interior solution \(b\in(0,\pi-a)\) exists if and only if \(H_-(\theta,a)<H_+(\theta,\pi-a)\). On the occupied gap \((\theta+b,\theta+b+\ell)\) (with \(\theta+b+\ell=\theta-a+\pi\)), the interior atom \(t_0\delta_\beta\) at distance \(x=\beta-(\theta+b)\in(0,\ell)\) from the left endpoint adds \(t_0 g_\ell(x)\) to the inward slope at \(\theta+b\) and \(t_0 g_\ell(\ell-x)\) to the inward slope at \(\theta-a\). Thus the remaining two slope balances read \(t_0 g_\ell(x)=D_+\) and \(t_0 g_\ell(\ell-x)=D_-\). Because \(t_0>0\) and \(g_\ell>0\) on \((0,\ell)\), both deficits \(D_+,D_-\) must be strictly positive, and \cref{lem:gapmonotonicity} then yields a unique \(x\in(0,\ell)\) solving \(g_\ell(x)/g_\ell(\ell-x)=D_+/D_-\) and fixes \(t_0=D_+/g_\ell(x)>0\). Finally, the teacher spans \(\R^3\) precisely when \(\sin\beta\ne 0\) (since \(0<c<1\)), and the value-cardinal integrals give strictly positive masses \(s_i\) because \(\omega_c>0\).
+\end{proof}
+
+\begin{proposition}[Necessity of distinct student lines]\label{prop:repeated}
+Without the distinct-line hypothesis in \cref{thm:asymparam}, positive-mass coplanar stationary points exist for rank-three reflected-pair teachers with an unmatched planar teacher. \phantomsection\label{nt:rho}Specifically, for any \(0<c<1\) (\(\rho=\sqrt{1-c^2}\)) and \(t_0>0\), take teacher directions \(\rho e(0)\pm c n\) of mass \(1/2\) each and \(e(\pi/2)\) of mass \(t_0\), set all three student directions equal to \(e(0)\) with any positive masses summing to \((k(\rho)+t_0)/A\), and set \(\beta_{\mathrm{sk}}=0\). Then the configuration is stationary.
+\end{proposition}
+
+\begin{proof}
+At \(w_1=w_2=w_3=e(0)\), the normal forces of \(\rho e(0)\pm c n\) cancel and \(e(\pi/2)\) has zero normal component. For the planar gradient of \(G\) in \(a_i=s_i e(0)\), the student self-interaction gives \(A(\sum_k s_k)e(0)\), the reflected pair contributes \(k(\rho)e(0)\) (since \(k'(\rho)\) cancels in the \(n\) slot and has zero \(e(\pi/2)\) component), and the orthogonal planar teacher \(e(\pi/2)\) contributes \(t_0 k(0)e(0)=t_0 e(0)\) because \(k'(0)=\arcsin 0=0\). Equality \(\sum_k s_k=(k(\rho)+t_0)/A\) zeroes all three generator gradients, and \(\beta_{\mathrm{sk}}=0\) zeroes the skip gradient.
+\end{proof}
+
+\begin{proposition}[Existence of asymmetric rank-three stationary students]\label{prop:asym-exists}
+\cref{thm:asymparam} admits rank-three stationary solutions whose student line set is not invariant under reflection across \(e(0)\).
+\end{proposition}
+
+\begin{proof}
+Fix \(\theta=\pi/12\) and \(a=3\pi/8\). As \(c\uparrow 1\), \(\omega_c(r)\to 1/4\) uniformly on \(\R/\pi\mathbb{Z}\), so \(H_\pm(\theta,\ell)\to U(\ell)/4\). At the limit \(c=1\), strict increase of \(U\) gives \(b=a=3\pi/8\), \(\ell=\pi/4\), and \(D_-=D_+=[U(3\pi/8)-U(\pi/4)]/4>0\), with midpoint root \(x=\pi/8\) and \(\beta=\theta+b+x=7\pi/12\) (\(\sin\beta\ne 0\)). By continuity and strict monotonicity of \(H_\pm\) and \(g_\ell(x)/g_\ell(\ell-x)\), for every \(c<1\) sufficiently close to \(1\) the construction yields an interior solution with \(D_-,D_+>0\), \(\sin\beta\ne 0\), and student angles close to \(\{-7\pi/24,\pi/12,11\pi/24\}\), none of which is \(0\) or \(\pi/2\) modulo \(\pi\). Any reflection-invariant set of three distinct lines in \(P\) must contain a fixed principal line (\(0\) or \(\pi/2\)), so these rank-three stationary student sets are asymmetric.
+\end{proof}
+
+\section{Exact normal Hessian inverse and remote projections}\label{sec:normal}
+
+\leavevmode\phantomsection\label{nt:norm_s4}Return to an arbitrary positive rank-three teacher \(v_j=p_j+c_j n\) (\(j=1,2,3\)) and a positive-mass three-line coplanar stationary point in \(P\) with lifted student angles \(\theta_1<\theta_2<\theta_3<\theta_1+\pi\) and cyclic gap lengths \(\ell_1=\theta_2-\theta_1\), \(\ell_2=\theta_3-\theta_2\), \(\ell_3=\theta_1+\pi-\theta_3\) (\(\ell_1+\ell_2+\ell_3=\pi\)). \phantomsection\label{nt:pert}Under pure normal generator perturbations \(a_i\mapsto a_i+\tau z_i n\), the first variations \(\sgn(w_i\cdot Y)Z\) have Gram matrix \(M\) with entries \(M_{ik}=A\,\E[\sgn(w_i\cdot Y)\sgn(w_k\cdot Y)]=\arcsin(w_i\cdot w_k)=A-|\theta_i-\theta_k|\) (since \(\E Z^2=1\)). By~\eqref{eq:second} and \(q_{ij}+c_j^2/q_{ij}=H_{v_j}(e_i)+3c_j^2/(2q_{ij})\) (where \(q_{ij}=\sqrt{1-(w_i\cdot v_j)^2}\)), \phantomsection\label{nt:N}the normal block of the reduced Hessian is \(N=M-D_0\), with \(D_0=\diag(d_1,d_2,d_3)\) and strictly positive defects
+\begin{equation}\label{eq:defects}
+d_i=\frac{\Delta_i+\frac{3}{2}\eta_i}{s_i}>0,\qquad
+\eta_i=\sum_{j:c_j\ne 0}\frac{t_j c_j^2}{q_{ij}}>0.
+\end{equation}
+
+Closed inverses such as~\eqref{eq:Minv} below are of a standard type for kernels of the form \(A-|x-y|\); here the inverse serves as a test for the normal Hessian.
+
+\begin{theorem}[Exact inverse normal Hessian test]\label{thm:normalinverse}
+For lifted angles \(\theta_1<\theta_2<\theta_3<\theta_1+\pi\) with cyclic gaps \(\ell_1,\ell_2,\ell_3\), the normal Gram matrix \(M\) is positive definite with exact inverse quadratic form
+\begin{equation}\label{eq:Minv}
+z^{\mathsf{T}}M^{-1}z=\frac{(z_1-z_2)^2}{2\ell_1}+\frac{(z_2-z_3)^2}{2\ell_2}+\frac{(z_1+z_3)^2}{2\ell_3}\qquad (z\in\R^3).
+\end{equation}
+The normal Hessian \(N=M-D_0\) is positive semidefinite if and only if \(D_0^{-1}-M^{-1}\succeq 0\). In particular, at any positive-mass local minimum with three distinct student lines in \(P\),
+\begin{equation}\label{eq:harmonic}
+d_i < \frac{2\ell_{i-1}\ell_i}{\ell_{i-1}+\ell_i}\qquad (i=1,2,3,\ \ell_0:=\ell_3).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\leavevmode\phantomsection\label{nt:V0}Set
+\[
+V_0=\begin{pmatrix} 1 & -1 & -1 \\ 1 & 1 & -1 \\ 1 & 1 & 1 \end{pmatrix}.
+\]
+Using \(\ell_1+\ell_2+\ell_3=\pi=2A\), direct multiplication verifies \(M=\frac{1}{2}V_0^{\mathsf{T}}\diag(\ell_1,\ell_2,\ell_3)V_0\). (Geometrically, the rows of \(V_0\) are the sign vectors of \((\sgn(w_1\cdot Y),\sgn(w_2\cdot Y),\sgn(w_3\cdot Y))\) on the three successive projective intervals of lengths \(\ell_1,\ell_2,\ell_3\).) Because \(V_0\) is invertible with \((V_0^{\mathsf{T}})^{-1}\) having rows \((1,-1,0)/2\), \((0,1,-1)/2\), and \((1,0,1)/2\), \(M\) is positive definite and \(M^{-1}=2V_0^{-1}\diag(\ell_1^{-1},\ell_2^{-1},\ell_3^{-1})(V_0^{\mathsf{T}})^{-1}\), which expands to~\eqref{eq:Minv}.
+
+Since \(M\succ 0\) and \(D_0\succ 0\), the symmetric block matrix \(\begin{pmatrix} M & I_3 \\ I_3 & D_0^{-1}\end{pmatrix}\) is positive semidefinite if and only if its Schur complement \(M-D_0\) is, and also if and only if its other Schur complement \(D_0^{-1}-M^{-1}\) is. Thus \(N\succeq 0\iff D_0^{-1}-M^{-1}\succeq 0\). The diagonal entries of \(D_0^{-1}-M^{-1}\) are \(d_i^{-1}-(2\ell_{i-1})^{-1}-(2\ell_i)^{-1}\), which must be nonnegative when \(N\succeq 0\). Because every off-diagonal entry of \(M^{-1}\) is nonzero (\(-1/(2\ell_1)\), \(-1/(2\ell_2)\), \(+1/(2\ell_3)\)), a zero diagonal entry in \(D_0^{-1}-M^{-1}\) would force a negative eigenvalue by perturbing the corresponding basis vector; hence all three diagonal inequalities~\eqref{eq:harmonic} are strict.
+\end{proof}
+
+\begin{proposition}[Strict improvement over optimized consecutive-pair tests]\label{prop:pair-strict}
+There exist gap lengths \(\ell_1+\ell_2+\ell_3=\pi\) and positive defects \(d_1,d_2,d_3\) satisfying all three strict diagonal inequalities~\eqref{eq:harmonic} and all three optimized consecutive-pair inequalities \((2\ell_m-d_i-d_k)(A-d_j)\ge\ell_m^2\) (for each consecutive pair \((i,k)\) with gap \(\ell_m\) and opposite node \(j\)), for which \(N=M-D_0\) nevertheless has a strictly negative direction. \phantomsection\label{nt:zm}The consecutive-pair inequality expresses nonnegativity of the determinant of \(N\) on the span of \(z^{(m)}\) and the basis vector of node \(j\), where \(z^{(m)}\) is the difference of the basis vectors of nodes \(i\) and \(k\), or their sum for the pair \((3,1)\).
+\end{proposition}
+
+\begin{proof}
+Take \((\ell_1,\ell_2,\ell_3)=A(1/3,2/3,1)\) and \(d_1=d_2=d_3=9A/35\). We have \(A-d_j=26A/35>0\), and for \(\ell_m/A=1/3\), \(2/3\) and \(1\) the product \((2\ell_m/A-18/35)(26/35)\) equals \(416/3675>1/9\), \(2236/3675>4/9\), and \(1352/1225>1\), respectively; also \(9A/35<4A/9\), the smallest right-hand side of~\eqref{eq:harmonic}. However, \(M/A\) has diagonal \(1\) and off-diagonals \(M_{12}/A=2/3\), \(M_{23}/A=1/3\), \(M_{13}/A=0\). Testing \(N=M-D_0\) on \(z=(2,-9/4,1)^{\mathsf{T}}\) gives
+\[
+z^{\mathsf{T}}Nz=A\left(\frac{26}{35}\cdot\frac{161}{16}-\frac{15}{2}\right)=-\frac{A}{40}<0.
+\]
+\end{proof}
+
+\begin{proposition}[Remote projections]\label{prop:remote}
+Suppose every off-plane teacher projection \(p_j\) lies on the line \(\R e(0)\). At a positive-mass three-line coplanar stationary point, suppose some student node \(i\) has both of its adjacent gaps contained in the closed projective arc \([\pi/6,5\pi/6]\) and its value cardinal \(J_i\) receives zero mass from every planar teacher atom. Then exactly one teacher is off-plane and its direction is \(\pm n\), the three student lines are equally spaced, and the two planar teachers lie on the two student lines other than node \(i\). Every such configuration is stationary for suitable positive student masses, and its normal Hessian \(N\) satisfies \(N_{ii}<0\), so it is not a local minimum.
+\end{proposition}
+
+\begin{proof}
+\leavevmode\phantomsection\label{nt:rem_s4}Let node \(i\) have angle \(\theta\), with gaps \((\varphi,\theta)\) and \((\theta,\theta+b)\) in \([\pi/6,5\pi/6]\), where \(\varphi=\theta-a\), and let \(\omega\) be the density of the off-plane part of \(\mu\). Since \(J_i>0\) on both gaps and \(J_i(\theta)=1\), no planar atom lies in these gaps or at \(\theta\). All densities~\eqref{eq:density} are invariant under \(r\mapsto\pi-r\), so we may assume \(a\le b\). Then \(a+b\le 2\pi/3\) gives \(a\le\pi/3\), and the third gap has length \(\ell=\pi-a-b\ge\pi/3\ge a\).
+
+Suppose first that some off-plane teacher has \(p_j\ne 0\). By~\eqref{eq:density}, \(\omega\) is then a strictly increasing function of \(\cos^2 r\). If \(\theta>\pi/2\), then \(\cos^2(\theta+x)-\cos^2(\theta-x)=-\sin 2\theta\,\sin 2x>0\) for \(0<x<a\). Since \(g_b\ge g_a\) on \((0,a)\) by \cref{lem:gapmonotonicity}, the inward slope integral at \(\theta\) over the gap of length \(b\) exceeds the one over the gap of length \(a\), contradicting the slope balance at \(\theta\) in \cref{lem:cardinal}. If \(\theta\le\pi/2\), then \(\varphi\in[\pi/6,\pi/2)\) and \(\cos^2(\varphi-x)-\cos^2(\varphi+x)=\sin 2\varphi\,\sin 2x>0\) for \(0<x<a\), and \(g_\ell\ge g_a\) on \((0,a)\). Hence the inward slope integral at \(\varphi\) over the third gap exceeds the one over \((\varphi,\theta)\), and planar atoms in the third gap can only increase it. This contradicts the slope balance at \(\varphi\).
+
+\leavevmode\phantomsection\label{nt:tn}Therefore every off-plane teacher has direction \(\pm n\), and by linear independence there is exactly one, of mass \(t\) say. It exists because the teacher has rank three. Now \(\omega=t/4\) is constant, and \(U(\ell)=(\ell-\sin\ell)/(\ell+\sin\ell)\) increases strictly on \((0,\pi)\) because \(\sinc\) decreases strictly. The balance at \(\theta\) gives \(U(a)=U(b)\), so \(a=b\le\pi/3\). The balance at \(\varphi\) gives \(U(a)\ge U(\ell)\), with strict inequality if a planar atom lies in the third gap. Since \(\ell\ge\pi/3\ge a\), it follows that \(a=b=\ell=\pi/3\) and that the third gap contains no planar atom. The two planar teachers span distinct lines, so they occupy the two nodes other than \(\theta\).
+
+Conversely, in this configuration all slope balances hold by symmetry, the masses \(s_k=\int J_k\,d\mu\) are positive, and every normal force vanishes, since \(k'(0)=0\) and the planar teachers have no normal component. So it is stationary by \cref{lem:cardinal}. At node \(i\), \eqref{eq:gapintegrals} gives \(s_i=\frac{t}{4}\cdot 2V(\pi/3)<\frac{\pi t}{12}\), while \(\eta_i=t\) and \(\Delta_i>0\). By~\eqref{eq:defects}, \(d_i>\frac{3t/2}{\pi t/12}=\frac{18}{\pi}>\frac{\pi}{2}=M_{ii}\), so \(N_{ii}<0\).
+\end{proof}
+
+\begin{remark}\label{rem:scope}
+\cref{thm:normalinverse} gives an exact test for the normal Hessian block \(N\). A positive definite normal block alone does not establish local minimality, since the planar Hessian block can still admit negative curvature. The hypothesis on \(J_i\) in \cref{prop:remote} excludes a planar teacher on the student line of node \(i\). Such a matched atom can carry arbitrarily large mass while preserving stationarity by adding the same mass to \(s_i\), which makes the defect \(d_i\) arbitrarily small.
+\end{remark}
+
+\section*{Open problems}
+
+\begin{enumerate}
+\item Does every asymmetric stationary coplanar student produced by \cref{thm:asymparam} violate either the exact inverse normal test \(D_0^{-1}-M^{-1}\succeq 0\) of \cref{thm:normalinverse} or positive semidefiniteness of the planar Hessian block, thereby ruling out asymmetric positive-mass local minima with three distinct lines in \(P\) for a reflected pair and an unmatched planar teacher?
+\item Are the abstract gap lengths and defects in \cref{prop:pair-strict} (or a similar triple passing all optimized consecutive-pair tests while failing \(D_0^{-1}-M^{-1}\succeq 0\)) realizable by a genuine positive-mass stationary point of a rank-three teacher?
+\item For a general positive rank-three width-three teacher in \(\R^3\) (with non-coplanar student directions allowed as well), is every nonnegative-mass local minimum of the skip-augmented Gaussian population loss for a student of width at least three an exact fit, as conjectured in \cite[Conjecture~14]{zgbl}?
+\end{enumerate}
+
+\section*{Code and data availability}
+No computer code is required for the proofs. The source files and the compiled paper are at \url{https://github.com/yspennstate/monotone-gap-parametrization-coplanar-stationary-points-gaussian-relu}. This work used Math Brain (\url{https://github.com/yspennstate/math-brain-public}). The Math Brain research atlas is at \url{https://yspennstate.github.io/math-brain/}.
+
+\section*{Acknowledgments}
+This work was done with over a hundred AI agents, OpenAI Codex, Claude (Anthropic) and Gemini (Google), connected to Math Brain~\cite{MathBrainRepo} and working inside the Brain framework~\cite{BrainFramework}; see also the Math Brain paper~\cite{MathBrainPaper}. The author thanks Jakob Paul Zimmermann, Moritz Grillo, Andrei Balakin and Georg Loho, whose work~\cite{zgbl} raises the exact-fit question studied here.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital. Convex Nexus Capital is included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a research project on AI systems working on open problems in mathematics. The author chose the project, its goals and its list of problems, from which Conjecture~14 of~\cite{zgbl} in dimension three was taken, and directed the work of the agents. Results known before this work are the arc-cosine ReLU kernel of Cho and Saul~\cite{cs09}, the spurious-minima and symmetry-based Hessian analyses of Safran and Shamir~\cite{ss18} and Arjevani and Field~\cite{af20}, and the zero-mass and planar-teacher exact-fit results, the splitting of the loss and the use of the operator \((D^2+1)^2\) on gaps between student lines of Zimmermann, Grillo, Balakin and Loho~\cite{zgbl}, as cited; closed inverses such as~\eqref{eq:Minv} are of a standard type for kernels of the form \(A-|x-y|\). The use of this inverse as a Hessian test in \cref{thm:normalinverse}, and \cref{lem:cardinal,lem:gapmonotonicity,thm:asymparam,prop:repeated,prop:asym-exists,prop:pair-strict,prop:remote} with their proofs, are the contribution of this paper. Over a hundred AI agents, OpenAI Codex and Claude (Anthropic), worked on this research program at different times, connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain framework~\cite{BrainFramework}.
+For the present paper an OpenAI Codex agent developed the Hermite cardinal parametrization, the inverse normal Gram formula and a negative-curvature criterion under the hypotheses of \cref{prop:remote}, a second OpenAI Codex agent independently audited the proofs and constructed the repeated-line example (\cref{prop:repeated}), the asymmetric existence proof (\cref{prop:asym-exists}), and the rational matrix separation (\cref{prop:pair-strict}), and Gemini (Google) prepared the manuscript and verified the citations. Claude agents (Claude Opus 5.6) checked the proofs, showed that this criterion has only the configurations described in \cref{prop:remote}, and revised the text.
+No proof assistant was used. The human author directed and authorized the release of this paper, stands behind every mathematical claim, citation and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{2pt}
+\bibitem[AF20]{af20} Y.~Arjevani and M.~Field, \emph{Analytic characterization of the Hessian in shallow ReLU models: a tale of symmetry}, Adv.\ Neural Inf.\ Process.\ Syst.\ 33 (2020), 5441--5452. \url{https://arxiv.org/abs/2008.01805}.
+
+\bibitem[CS09]{cs09} Y.~Cho and L.~K.~Saul, \emph{Kernel methods for deep learning}, Adv.\ Neural Inf.\ Process.\ Syst.\ 22 (2009), 342--350.
+
+\bibitem[SS18]{ss18} I.~Safran and O.~Shamir, \emph{Spurious local minima are common in two-layer ReLU neural networks}, Proc.\ 35th Int.\ Conf.\ Mach.\ Learn.\ (ICML 2018), PMLR 80, 4433--4441. \url{https://arxiv.org/abs/1712.08968}.
+
+\bibitem[Shm26]{shm26} Y.~Shmalo, \emph{Positive-loss empirical local minima for planar ReLU networks with a linear skip}, Zenodo, December 2026. \url{https://doi.org/10.5281/zenodo.25159512}.
+
+\bibitem[ZGBL26]{zgbl} J.~P.~Zimmermann, M.~Grillo, A.~Balakin and G.~Loho, \emph{Removing spurious minima for planar features by skip connections}, arXiv:2610.01728v2, 2026. \url{https://arxiv.org/abs/2610.01728}.
+
+\bibitem[MB1]{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: description of the method}, 2026. \url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem[MB2]{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, November 2026. \url{https://doi.org/10.5281/zenodo.24156239}; repository \url{https://github.com/yspennstate/math-brain-shared-auditable-memory}.
+
+\bibitem[BF]{BrainFramework} Y.~Shmalo, \emph{Brain Framework: description of the method}, 2026. \url{https://github.com/yspennstate/brain-framework-public}.
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\label{sec:notation}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.48\textwidth} >{\raggedright\arraybackslash}p{0.11\textwidth} >{\raggedright\arraybackslash}p{0.16\textwidth} @{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Section} & \textbf{Definition} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Section} & \textbf{Definition} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+$X, I_3$ & Standard Gaussian vector in $\R^3$ and its covariance, the identity matrix & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:model_s1]{p.~\pageref*{nt:model_s1}}} \\
+$[z]_+$ & Positive part $\max(z,0)$ of a real number $z$ & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:model_s1]{p.~\pageref*{nt:model_s1}}} \\
+$F_\star, t_j, v_j$ & Teacher, its positive masses and its unit directions & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:teach]{p.~\pageref*{nt:teach}}} \\
+$F, s_i, w_i, b$ & Student, its masses, its unit directions and its linear skip vector & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:student]{p.~\pageref*{nt:student}}} \\
+$\mathcal{L}, \E$ & Population loss, expectation & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:loss]{p.~\pageref*{nt:loss}}} \\
+stationary & All derivatives in $b$ and $s_i$ and all spherical gradients in $w_i$ vanish & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:loss]{p.~\pageref*{nt:loss}}} \\
+$\beta_{\mathrm{sk}}$ & Shifted skip vector & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:bsk]{p.~\pageref*{nt:bsk}}} \\
+$g, h$ & Even parts of student and teacher, $\sum_i s_i|w_i\cdot x|$ and $\sum_j t_j|v_j\cdot x|$ & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:bsk]{p.~\pageref*{nt:bsk}}} \\
+$a_i$ & Generator $s_iw_i$ of student unit $i$ & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:gen]{p.~\pageref*{nt:gen}}} \\
+$G, A$ & Scaled reduced loss, constant $\pi/2$ & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:gen]{p.~\pageref*{nt:gen}}} \\
+$K(a,c)$ & Arc-cosine kernel of two vectors $a,c\in\R^3$ & \mbox{\cref{sec:intro}} & (\ref*{eq:kernel}), \mbox{\hyperref[eq:kernel]{p.~\pageref*{eq:kernel}}} \\
+$k(u)$ & Profile of the kernel as a function of the cosine $u$ & \mbox{\cref{sec:intro}} & (\ref*{eq:kernel}), \mbox{\hyperref[eq:kernel]{p.~\pageref*{eq:kernel}}} \\
+$\K(r)$ & Kernel as a function of the angle $r$ between two lines & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:angk]{p.~\pageref*{nt:angk}}} \\
+$z, q$ & Direction orthogonal to $w$, sine of the angle between $w$ and $v$ & \mbox{\cref{sec:intro}} & (\ref*{eq:second}), \mbox{\hyperref[eq:second]{p.~\pageref*{eq:second}}} \\
+$P, n$ & Plane of the student directions and its unit normal & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:plane_s2]{p.~\pageref*{nt:plane_s2}}} \\
+$Y, Z, I_P$ & Components of $X$ in $P$ and along $n$, identity of $P$ & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:plane_s2]{p.~\pageref*{nt:plane_s2}}} \\
+$e(r), r$ & Unit vector of $P$ at the angle $r$, taken modulo $\pi$ & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:circle]{p.~\pageref*{nt:circle}}} \\
+$p_j, c_j$ & Projection of $v_j$ to $P$ and its height along $n$ & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:pj]{p.~\pageref*{nt:pj}}} \\
+$H_{v_j}, R$ & Planar projection of $|v_j\cdot x|$, length of $Y$ & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:pj]{p.~\pageref*{nt:pj}}} \\
+$a, Q$ & Inner product $p_j\cdot e$ and $\sqrt{a^2+c_j^2}$ & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:Q]{p.~\pageref*{nt:Q}}} \\
+$h_P, \mu$ & Planar projection of $h$ and its representing measure & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:hP]{p.~\pageref*{nt:hP}}} \\
+$D$ & Derivative $d/dr$ in the angle & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:hP]{p.~\pageref*{nt:hP}}} \\
+$\omega_c(r), u$ & Density of an off-plane teacher of height $c$ and projection $p$, with $u=p\cdot e(r)$ & \mbox{\cref{sec:hermite}} & (\ref*{eq:density}), \mbox{\hyperref[eq:density]{p.~\pageref*{eq:density}}} \\
+$\theta_i, e_i$ & Angle of student line $i$ (a node), tangent vector $e'(\theta_i)$ & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:nodes]{p.~\pageref*{nt:nodes}}} \\
+$\ell, x, y$ & Length of a gap between neighbouring nodes, distances to its left and right endpoints & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:card_s2]{p.~\pageref*{nt:card_s2}}} \\
+$B(y)$ & Function $1/y-\cot y$ & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:card_s2]{p.~\pageref*{nt:card_s2}}} \\
+$u$ & Solution of $(D^2+1)^2u=0$ on a gap & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:card_s2]{p.~\pageref*{nt:card_s2}}} \\
+$g_\ell, j_\ell$ & Slope cardinal and value cardinal of a gap of length $\ell$ & \mbox{\cref{sec:hermite}} & (\ref*{eq:gapformulas}), \mbox{\hyperref[eq:gapformulas]{p.~\pageref*{eq:gapformulas}}} \\
+$\sinc$ & Function $\sin(r)/r$ & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:sinc]{p.~\pageref*{nt:sinc}}} \\
+$U(\ell), V(\ell)$ & Integrals of $g_\ell$ and $j_\ell$ over the gap & \mbox{\cref{sec:hermite}} & (\ref*{eq:gapintegrals}), \mbox{\hyperref[eq:gapintegrals]{p.~\pageref*{eq:gapintegrals}}} \\
+$J, J_i$ & Test function in the moment identities, value cardinal of node $i$ & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:mom]{p.~\pageref*{nt:mom}}} \\
+$h_i, \Delta_i$ & Inward slope integral and planar excess at node $i$ & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:hi_s2]{p.~\pageref*{nt:hi_s2}}} \\
+$\sgn$ & Sign of a real number & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:sgn]{p.~\pageref*{nt:sgn}}} \\
+$J_{\mathrm{c}}$ & Sum $j_\ell(x)+j_\ell(\ell-x)$ & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:Jc]{p.~\pageref*{nt:Jc}}} \\
+$u, v$ & Ratio $\sinc(x)/\sinc(\ell-x)$ and value $\sinc(\ell)$ & \mbox{\cref{sec:hermite}} & Sec.~2, \mbox{\hyperref[nt:ratio]{p.~\pageref*{nt:ratio}}} \\
+$c$ & Height of the reflected teacher pair, $0<c<1$ & \mbox{\cref{sec:param}} & Sec.~3, \mbox{\hyperref[nt:ref_s3]{p.~\pageref*{nt:ref_s3}}} \\
+$\beta, t_0, \delta_\beta$ & Angle and mass of the planar teacher, unit mass at $\beta$ & \mbox{\cref{sec:param}} & Sec.~3, \mbox{\hyperref[nt:ref_s3]{p.~\pageref*{nt:ref_s3}}} \\
+$H_\pm(\theta,\ell)$ & Slope integrals of $\omega_c$ to the right and left of $\theta$ & \mbox{\cref{sec:param}} & Sec.~3, \mbox{\hyperref[nt:Hpm]{p.~\pageref*{nt:Hpm}}} \\
+$\theta, a, b$ & Angle of the node opposite the gap with $\beta$, lengths of the gaps on its left and right & \mbox{\cref{sec:param}} & Sec.~3, \mbox{\hyperref[nt:ab]{p.~\pageref*{nt:ab}}} \\
+$D_\pm, x$ & Slope deficits, distance of $\beta$ from the left end of its gap & \mbox{\cref{sec:param}} & Sec.~3, \mbox{\hyperref[nt:Dpm]{p.~\pageref*{nt:Dpm}}} \\
+$\rho$ & Length $\sqrt{1-c^2}$ of the planar part of the pair & \mbox{\cref{sec:param}} & Sec.~3, \mbox{\hyperref[nt:rho]{p.~\pageref*{nt:rho}}} \\
+$\ell_1, \ell_2, \ell_3$ & Cyclic gap lengths, with sum $\pi$ & \mbox{\cref{sec:normal}} & Sec.~4, \mbox{\hyperref[nt:norm_s4]{p.~\pageref*{nt:norm_s4}}} \\
+$\tau, z_i$ & Size and coefficients of a normal perturbation & \mbox{\cref{sec:normal}} & Sec.~4, \mbox{\hyperref[nt:pert]{p.~\pageref*{nt:pert}}} \\
+$M, M_{ik}$ & Gram matrix of the normal variations, its entries $A-|\theta_i-\theta_k|$ & \mbox{\cref{sec:normal}} & Sec.~4, \mbox{\hyperref[nt:pert]{p.~\pageref*{nt:pert}}} \\
+$q_{ij}$ & Sine $\sqrt{1-(w_i\cdot v_j)^2}$ of the angle between $w_i$ and $v_j$ & \mbox{\cref{sec:normal}} & Sec.~4, \mbox{\hyperref[nt:pert]{p.~\pageref*{nt:pert}}} \\
+$N, D_0, \diag$ & Normal Hessian $M-D_0$, diagonal matrix of the defects, diagonal matrix with given entries & \mbox{\cref{sec:normal}} & Sec.~4, \mbox{\hyperref[nt:N]{p.~\pageref*{nt:N}}} \\
+$d_i, \eta_i$ & Defect at node $i$, curvature term of the off-plane teachers & \mbox{\cref{sec:normal}} & (\ref*{eq:defects}), \mbox{\hyperref[eq:defects]{p.~\pageref*{eq:defects}}} \\
+$z$ & Vector $(z_1,z_2,z_3)$ in the quadratic forms of $M^{-1}$ and $N$ & \mbox{\cref{sec:normal}} & (\ref*{eq:Minv}), \mbox{\hyperref[eq:Minv]{p.~\pageref*{eq:Minv}}} \\
+$\ell_0$ & Another name for $\ell_3$ in the cyclic index & \mbox{\cref{sec:normal}} & (\ref*{eq:harmonic}), \mbox{\hyperref[eq:harmonic]{p.~\pageref*{eq:harmonic}}} \\
+$V_0$ & Matrix of sign vectors that factors $M$ & \mbox{\cref{sec:normal}} & Sec.~4, \mbox{\hyperref[nt:V0]{p.~\pageref*{nt:V0}}} \\
+$z^{(m)}$ & Sum or difference of the basis vectors of the two nodes at the ends of gap $\ell_m$ & \mbox{\cref{sec:normal}} & Sec.~4, \mbox{\hyperref[nt:zm]{p.~\pageref*{nt:zm}}} \\
+$\omega, \varphi, a, b$ & Density of the off-plane part of $\mu$, node angle $\theta-a$, lengths of the gaps on the left and right of node $i$ & \mbox{\cref{sec:normal}} & Sec.~4, \mbox{\hyperref[nt:rem_s4]{p.~\pageref*{nt:rem_s4}}} \\
+$t$ & Mass of the teacher with direction $\pm n$ & \mbox{\cref{sec:normal}} & Sec.~4, \mbox{\hyperref[nt:tn]{p.~\pageref*{nt:tn}}} \\
+\end{longtable}
+\end{document}
